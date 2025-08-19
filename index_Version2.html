@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>亲爱的公主，祝你生日快乐，爱你的小黄</title>
+  <style>
+    body {
+      background: #222;
+      color: #fff;
+      text-align: center;
+      font-family: '微软雅黑', sans-serif;
+    }
+    #canvas {
+      display: block;
+      margin: 30px auto;
+      background: #222;
+      border-radius: 10px;
+    }
+    .input-group {
+      margin-top: 40px;
+    }
+    input[type="date"] {
+      padding: 8px;
+      font-size: 18px;
+      border-radius: 6px;
+      border: 1px solid #eee;
+    }
+    button {
+      padding: 8px 16px;
+      font-size: 18px;
+      border-radius: 6px;
+      border: none;
+      background: #ff69b4;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ff85c2;
+    }
+  </style>
+</head>
+<body>
+  <h1>亲爱的公主，祝你生日快乐，爱你的小黄</h1>
+  <div class="input-group">
+    <input type="date" id="birthday">
+    <button onclick="showFireworks()">放烟花</button>
+  </div>
+  <canvas id="canvas" width="800" height="500"></canvas>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let fireworks = [];
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+    function Firework(x, y, color) {
+      this.particles = [];
+      for (let i = 0; i < 60; i++) {
+        let angle = (Math.PI * 2) * (i / 60);
+        let speed = random(2, 5);
+        this.particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+        });
+      }
+      this.color = color;
+    }
+    Firework.prototype.update = function() {
+      this.particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.03; // gravity
+        p.alpha -= 0.015;
+      });
+      this.particles = this.particles.filter(p => p.alpha > 0);
+    };
+    Firework.prototype.draw = function(ctx) {
+      this.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 15;
+        ctx.fill();
+        ctx.restore();
+      });
+    };
+    function showFireworks() {
+      const birthday = document.getElementById('birthday').value;
+      if (!birthday) {
+        alert('请输入生日日期！');
+        return;
+      }
+      fireworks.push(new Firework(random(200, 600), random(150, 350), "#ff69b4"));
+      fireworks.push(new Firework(random(200, 600), random(150, 350), "#ffc0cb"));
+      fireworks.push(new Firework(random(200, 600), random(150, 350), "#ffe4ee"));
+      setTimeout(() => {
+        fireworks.push(new Firework(random(200, 600), random(150, 350), "#ff69b4"));
+      }, 500);
+    }
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      fireworks.forEach(fw => {
+        fw.update();
+        fw.draw(ctx);
+      });
+      fireworks = fireworks.filter(fw => fw.particles.length > 0);
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
